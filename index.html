@@ -1153,6 +1153,33 @@ input[type="time"] {
         color-scheme: dark;
     }
 }
+/* Принудительный контраст для светлой и тёмной темы Telegram */
+.custom-select-trigger,
+.custom-picker-trigger,
+.custom-select-trigger span,
+.custom-picker-trigger span {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+    opacity: 1 !important;
+}
+
+.custom-select-trigger,
+.custom-picker-trigger {
+    border: 1.5px solid #cbd5e1 !important;
+}
+
+[data-theme="dark"] .custom-select-trigger,
+[data-theme="dark"] .custom-picker-trigger,
+[data-theme="dark"] .custom-select-trigger span,
+[data-theme="dark"] .custom-picker-trigger span {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+
+[data-theme="dark"] .custom-select-trigger,
+[data-theme="dark"] .custom-picker-trigger {
+    border: 1.5px solid rgba(255, 255, 255, 0.2) !important;
+}
 
  </style>
 </head>
