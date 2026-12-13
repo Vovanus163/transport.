@@ -1,0 +1,2070 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Корпоративный транспорт</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --radius: 18px;
+            --bg: #F2F4FA;
+            --surface: #FFFFFF;
+            --text: #0F1222;
+            --muted: #6B7290;
+            --border: #E3E7F2;
+            --field: #F7F8FC;
+            --focus: #4F6BFF;
+            --focus-ring: rgba(79, 107, 255, .18);
+            --shadow-sm: 0 2px 8px rgba(23, 30, 70, .06);
+            --shadow-md: 0 10px 28px rgba(23, 30, 70, .10);
+            --shadow-blue: 0 14px 30px -8px rgba(37, 99, 235, .55);
+            --shadow-orange: 0 14px 30px -8px rgba(245, 120, 20, .55);
+            --shadow-dark: 0 14px 30px -10px rgba(15, 18, 34, .55);
+
+            --grad-hero: linear-gradient(135deg, #3A5BFF 0%, #6C3BFF 55%, #A43BFF 100%);
+            --grad-trip: linear-gradient(135deg, #1E8BFF 0%, #2F5BFF 60%, #4B3BFF 100%);
+            --grad-docs: linear-gradient(135deg, #FFB21E 0%, #FF8A1F 50%, #FF5E3A 100%);
+            --grad-dark: linear-gradient(135deg, #1A1D33 0%, #262A4A 100%);
+        }
+        [data-theme="dark"] {
+            --bg: #0D0F1A;
+            --surface: #171A2B;
+            --text: #F2F4FF;
+            --muted: #9097B5;
+            --border: #262A42;
+            --field: #1D2034;
+            --focus: #7B8CFF;
+            --focus-ring: rgba(123, 140, 255, .25);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, .3);
+            --shadow-md: 0 10px 28px rgba(0, 0, 0, .35);
+            --grad-dark: linear-gradient(135deg, #262B4D 0%, #343A66 100%);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        html, body { margin: 0; padding: 0; }
+        body {
+            font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app {
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+        }
+
+        .hidden { display: none !important; }
+
+        /* ---------- Screen transitions ---------- */
+        .screen { animation: screenIn .42s cubic-bezier(.2, .8, .2, 1) both; }
+        .screen > * { animation: rise .5s cubic-bezier(.2, .8, .2, 1) both; }
+        .screen > *:nth-child(1) { animation-delay: .02s; }
+        .screen > *:nth-child(2) { animation-delay: .07s; }
+        .screen > *:nth-child(3) { animation-delay: .12s; }
+        .screen > *:nth-child(4) { animation-delay: .17s; }
+        .screen > *:nth-child(5) { animation-delay: .22s; }
+        .screen > *:nth-child(6) { animation-delay: .27s; }
+        .screen > *:nth-child(n+7) { animation-delay: .32s; }
+
+        @keyframes screenIn {
+            from { opacity: 0; transform: translateX(14px); }
+            to   { opacity: 1; transform: none; }
+        }
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .screen, .screen > * { animation: none !important; }
+        }
+
+        /* ---------- Hero banner ---------- */
+        .hero {
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--radius);
+            padding: 12px 14px 22px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.45), rgba(0,0,0,0.85)), url("https://i.postimg.cc/7YgFgztt/5813344755079909548-(1).jpg") center / cover no-repeat, var(--grad-hero);
+            color: #fff;
+            box-shadow: 0 18px 40px -12px rgba(88, 59, 255, .6);
+            margin-bottom: 18px;
+        }
+        .hero::before, .hero::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .hero::before {
+            width: 220px; height: 220px;
+            right: -70px; top: -90px;
+            background: radial-gradient(circle, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 70%);
+        }
+        .hero::after {
+            width: 180px; height: 180px;
+            left: -60px; bottom: -110px;
+            background: radial-gradient(circle, rgba(60,220,255,.45) 0%, rgba(60,220,255,0) 70%);
+        }
+        .hero-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 34px;
+            position: relative;
+            z-index: 1;
+        }
+        .hero-icon {
+            width: 52px; height: 52px;
+            border-radius: 16px;
+            display: grid;
+            place-items: center;
+            background: rgba(255,255,255,.18);
+            border: 1px solid rgba(255,255,255,.28);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+        .hero-icon svg { width: 30px; height: 30px; }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            background: rgba(255,255,255,.18);
+            border: 1px solid rgba(255,255,255,.3);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+        .badge .dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: #3DFFA2;
+            box-shadow: 0 0 0 0 rgba(61,255,162,.7);
+            animation: pulse 1.8s infinite;
+        }
+        @keyframes pulse {
+            0%   { box-shadow: 0 0 0 0 rgba(61,255,162,.7); }
+            70%  { box-shadow: 0 0 0 8px rgba(61,255,162,0); }
+            100% { box-shadow: 0 0 0 0 rgba(61,255,162,0); }
+        }
+        .hero h1 {
+            position: relative;
+            z-index: 1;
+            margin: 0 0 6px;
+            font-size: 26px;
+            line-height: 1.15;
+            font-weight: 800;
+            letter-spacing: -.02em;
+            word-break: break-word;
+        }
+        .hero p {
+            position: relative;
+            z-index: 1;
+            margin: 0;
+            font-size: 15px;
+            line-height: 1.45;
+            font-weight: 500;
+            opacity: .9;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--muted);
+            margin: 4px 4px 12px;
+        }
+
+        /* ---------- Tiles ---------- */
+        .tile {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            width: 100%;
+            min-height: 108px;
+            padding: 20px;
+            margin-bottom: 14px;
+            border: none;
+            border-radius: var(--radius);
+            color: #fff;
+            text-align: left;
+            font-family: inherit;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+        }
+        .tile:active { transform: scale(.97); filter: brightness(.96); }
+        .tile::after {
+            content: "";
+            position: absolute;
+            width: 200px; height: 200px;
+            right: -60px; bottom: -110px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.14);
+            pointer-events: none;
+        }
+        .tile-trip { background: var(--grad-trip); box-shadow: var(--shadow-blue); }
+        .tile-docs { background: var(--grad-docs); box-shadow: var(--shadow-orange); }
+
+        .tile-emoji {
+            flex: 0 0 auto;
+            width: 60px; height: 60px;
+            border-radius: 18px;
+            display: grid;
+            place-items: center;
+            font-size: 32px;
+            background: rgba(255,255,255,.2);
+            border: 1px solid rgba(255,255,255,.3);
+            position: relative;
+            z-index: 1;
+        }
+        .tile-body { flex: 1 1 auto; position: relative; z-index: 1; }
+        .tile-title {
+            display: block;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -.01em;
+            margin-bottom: 4px;
+        }
+        .tile-sub {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            opacity: .88;
+        }
+        .tile-arrow {
+            flex: 0 0 auto;
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: rgba(255,255,255,.22);
+            position: relative;
+            z-index: 1;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .contact-bar {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+            padding: 16px 18px;
+            margin-top: 6px;
+            border-radius: var(--radius);
+            background: var(--grad-dark);
+            color: #fff;
+            text-decoration: none;
+            box-shadow: var(--shadow-dark);
+            transition: transform .18s ease;
+        }
+        .contact-bar:active { transform: scale(.98); }
+        .contact-icon {
+            flex: 0 0 auto;
+            width: 46px; height: 46px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+            background: linear-gradient(135deg, #2AABEE 0%, #229ED9 100%);
+            box-shadow: 0 6px 16px -4px rgba(42,171,238,.6);
+        }
+        .contact-body { flex: 1 1 auto; }
+        .contact-title { display: block; font-size: 16px; font-weight: 800; }
+        .contact-sub { display: block; font-size: 13px; font-weight: 600; opacity: .65; margin-top: 2px; }
+        .contact-arrow { opacity: .6; font-size: 20px; font-weight: 800; }
+
+        .vacation-wrap {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 14px;
+        }
+        .vacation-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: var(--shadow-sm);
+            transition: transform .15s ease, color .15s ease;
+        }
+        .vacation-btn:active {
+            transform: scale(.95);
+            color: var(--text);
+        }
+
+        /* ---------- Form screens ---------- */
+        .screen-head {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 18px;
+            border-radius: var(--radius);
+            color: #fff;
+            margin-bottom: 16px;
+        }
+        .screen-head.trip { background: var(--grad-trip); box-shadow: var(--shadow-blue); }
+        .screen-head.docs { background: var(--grad-docs); box-shadow: var(--shadow-orange); }
+        .screen-head .tile-emoji { width: 52px; height: 52px; font-size: 26px; border-radius: 16px; }
+        .screen-head h2 { margin: 0 0 2px; font-size: 21px; font-weight: 800; letter-spacing: -.01em; }
+        .screen-head p { margin: 0; font-size: 13px; font-weight: 600; opacity: .88; }
+
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 18px 16px 6px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 16px;
+        }
+
+        .form-group { margin-bottom: 16px; }
+        label {
+            display: block;
+            margin: 0 4px 8px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+        input, select, textarea {
+            width: 100%;
+            min-height: 56px;
+            padding: 15px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 600;
+            background-color: var(--field);
+            color: var(--text);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+            transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+        }
+        textarea {
+            display: block;
+            min-height: 104px;
+            resize: vertical;
+            line-height: 1.4;
+        }
+        input::placeholder, textarea::placeholder { color: var(--muted); opacity: .7; font-weight: 500; }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--focus);
+            background-color: var(--surface);
+            box-shadow: 0 0 0 4px var(--focus-ring), 0 6px 18px -6px rgba(79,107,255,.35);
+        }
+        .docs-form input:focus {
+            --focus: #FF8A1F;
+            --focus-ring: rgba(255, 138, 31, .2);
+            box-shadow: 0 0 0 4px var(--focus-ring), 0 6px 18px -6px rgba(255,138,31,.4);
+        }
+        select {
+            padding-right: 44px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236B7290' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+        }
+        input[type="date"], input[type="time"] { min-width: 0; }
+        input[type="date"]::-webkit-date-and-time-value,
+        input[type="time"]::-webkit-date-and-time-value { text-align: left; }
+
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        .chips {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 10px 0 0;
+        }
+        .chip {
+            flex: 1 1 auto;
+            padding: 11px 14px;
+            border-radius: 999px;
+            border: none;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            color: #2F5BFF;
+            background: rgba(47, 91, 255, .1);
+            transition: transform .15s ease, background .2s ease, color .2s ease, box-shadow .2s ease;
+        }
+        [data-theme="dark"] .chip { color: #9DB0FF; background: rgba(123, 140, 255, .14); }
+        .chip:active { transform: scale(.95); }
+        .chip.active {
+            color: #fff;
+            background: var(--grad-trip);
+            box-shadow: 0 8px 18px -6px rgba(47, 91, 255, .6);
+        }
+
+        /* ---------- Buttons ---------- */
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            min-height: 58px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: none;
+            border-radius: var(--radius);
+            font-family: inherit;
+            font-size: 17px;
+            font-weight: 800;
+            cursor: pointer;
+            text-decoration: none;
+            color: #fff;
+            transition: transform .15s ease, filter .15s ease;
+        }
+        .btn:active { transform: scale(.97); filter: brightness(.95); }
+        .btn-trip { background: var(--grad-trip); box-shadow: var(--shadow-blue); }
+        .btn-docs { background: var(--grad-docs); box-shadow: var(--shadow-orange); }
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text);
+            box-shadow: var(--shadow-sm);
+            border: 1.5px solid var(--border);
+        }
+ /* ---------- Калькулятор бензина ---------- */
+:root {
+    --shadow-green: 0 14px 30px -8px rgba(16, 185, 129, .45);
+    --grad-fuel: linear-gradient(135deg, #10B981 0%, #059669 60%, #047857 100%);
+}
+.tile-fuel { background: var(--grad-fuel); box-shadow: var(--shadow-green); min-height: 88px; padding: 16px 20px; }
+.tile-fuel .tile-emoji { width: 52px; height: 52px; font-size: 26px; border-radius: 15px; }
+.tile-fuel .tile-title { font-size: 17px; margin-bottom: 2px; }
+.screen-head.fuel { background: var(--grad-fuel); box-shadow: var(--shadow-green); }
+
+.fuel-form input:focus {
+    --focus: #10B981;
+    --focus-ring: rgba(16, 185, 129, .2);
+    box-shadow: 0 0 0 4px var(--focus-ring), 0 6px 18px -6px rgba(16,185,129,.35);
+}
+.chip-fuel { color: #059669; background: rgba(16, 185, 129, .12); }
+[data-theme="dark"] .chip-fuel { color: #34D399; background: rgba(52, 211, 153, .15); }
+.chip-fuel.active { color: #fff; background: var(--grad-fuel); box-shadow: 0 8px 18px -6px rgba(16, 185, 129, .55); }
+
+.fuel-result-card {
+    background: var(--grad-fuel); color: #fff; border-radius: var(--radius);
+    padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow-green);
+    position: relative; overflow: hidden;
+}
+.fuel-result-card::after {
+    content: ""; position: absolute; width: 180px; height: 180px;
+    right: -50px; bottom: -90px; border-radius: 50%;
+    background: rgba(255,255,255,.14); pointer-events: none;
+}
+.fuel-result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; position: relative; z-index: 1; }
+.fuel-stat-label { font-size: 13px; font-weight: 700; opacity: .85; margin-bottom: 4px; }
+.fuel-stat-value { font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.fuel-stat-sub { font-size: 12px; font-weight: 600; opacity: .85; margin-top: 8px; position: relative; z-index: 1; }
+
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 16px; margin: 0; cursor: pointer; }
+.toggle-label { font-size: 15px; font-weight: 700; color: var(--text); }
+.toggle-switch { position: relative; width: 50px; height: 28px; flex: 0 0 auto; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; min-height: 0; position: absolute; }
+.toggle-slider { position: absolute; inset: 0; background-color: var(--border); border-radius: 999px; transition: .25s; }
+.toggle-slider::before {
+    content: ""; position: absolute; height: 22px; width: 22px; left: 3px; bottom: 3px;
+    background-color: #fff; border-radius: 50%; transition: .25s; box-shadow: 0 2px 4px rgba(0,0,0,.2);
+}
+.toggle-switch input:checked + .toggle-slider { background: #10B981; }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(22px); }
+/* ---------- Окно подтверждения с лайком ---------- */
+.success-box {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 36px 24px 28px;
+    text-align: center;
+    box-shadow: var(--shadow-md);
+    margin: 24px 0 18px;
+}
+.like-circle {
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 48px;
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    box-shadow: 0 16px 34px -8px rgba(16, 185, 129, .55);
+    animation: popLike .55s cubic-bezier(.17, .89, .32, 1.28) both;
+}
+@keyframes popLike {
+    0%   { transform: scale(0.3) rotate(-18deg); opacity: 0; }
+    70%  { transform: scale(1.12) rotate(6deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.success-box h2 {
+    margin: 0 0 8px;
+    font-size: 23px;
+    font-weight: 800;
+    color: var(--text);
+}
+.success-box p {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--muted);
+}
+/* ---------- Живые анимации и световой блик ---------- */
+.tile-trip::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 65%;
+    height: 100%;
+    background: linear-gradient(
+        115deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.26) 50%,
+        rgba(255, 255, 255, 0) 100%
+    );
+    transform: skewX(-20deg);
+    animation: tileShine 5.5s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 2;
+}
+
+@keyframes tileShine {
+    0%, 65% { left: -120%; }
+    100%    { left: 160%; }
+}
+
+.tile-emoji {
+    transition: transform 0.25s cubic-bezier(.2, .9, .3, 1.4);
+}
+.tile:active .tile-emoji {
+    transform: scale(1.14) rotate(-6deg);
+}
+.tile:active .tile-arrow {
+    transform: translateX(4px);
+    transition: transform 0.15s ease;
+}
+
+/* Мягкое покачивание машинки в шапке экрана поездки */
+.screen-head.trip .tile-emoji {
+    animation: carIdle 2.2s ease-in-out infinite;
+}
+@keyframes carIdle {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-2.5px); }
+}
+/* ---------- Экран выбора водителей ---------- */
+.screen-head.drivers { background: var(--grad-dark); box-shadow: var(--shadow-dark); }
+.driver-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    border-radius: var(--radius);
+    background: var(--grad-dark);
+    color: #fff;
+    text-decoration: none;
+    box-shadow: var(--shadow-dark);
+    transition: transform .18s ease, filter .18s ease;
+}
+.driver-card:active { transform: scale(.98); filter: brightness(.95); }
+.driver-avatar {
+    flex: 0 0 auto;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: linear-gradient(135deg, #2AABEE 0%, #229ED9 100%);
+    box-shadow: 0 6px 16px -4px rgba(42, 171, 238, .6);
+}
+.driver-info { flex: 1 1 auto; }
+.driver-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 17px;
+    font-weight: 800;
+}
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #3DFFA2;
+    box-shadow: 0 0 8px rgba(61, 255, 162, .7);
+}
+.status-dot.offline {
+    background: #9CA3AF;
+    box-shadow: none;
+}
+.driver-sub {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: .68;
+    margin-top: 2px;
+}
+.driver-card.disabled {
+    opacity: .78;
+    cursor: pointer;
+}
+
+/* ---------- Единый размер, шрифт и цветовая гамма всех кнопок ---------- */
+.tile,
+.tile-fuel,
+.contact-bar,
+.driver-card {
+    min-height: 92px !important;
+    padding: 18px 20px !important;
+    margin-bottom: 14px !important;
+    gap: 16px !important;
+    border-radius: var(--radius) !important;
+}
+
+/* Единый размер иконок слева (54x54) */
+.tile-emoji,
+.tile-fuel .tile-emoji,
+.contact-icon,
+.driver-avatar {
+    width: 54px !important;
+    height: 54px !important;
+    border-radius: 16px !important;
+    font-size: 26px !important;
+}
+
+/* Единый шрифт заголовков и подзаголовков */
+.tile-title,
+.tile-fuel .tile-title,
+.contact-title,
+.driver-name {
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    line-height: 1.25 !important;
+    margin-bottom: 3px !important;
+}
+
+.tile-sub,
+.contact-sub,
+.driver-sub {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    opacity: .82 !important;
+    margin-top: 0 !important;
+}
+
+/* Единая стрелка справа */
+.tile-arrow,
+.contact-arrow {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 50% !important;
+    display: grid !important;
+    place-items: center !important;
+    background: rgba(255, 255, 255, .16) !important;
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    opacity: 1 !important;
+    color: #fff !important;
+}
+
+/* Строгая цветовая гамма: главный акцент (синий) + единый тёмный стиль для остальных */
+.tile-trip {
+    background: var(--grad-trip) !important;
+    box-shadow: var(--shadow-blue) !important;
+}
+.tile-docs,
+.tile-fuel,
+.contact-bar,
+.driver-card {
+    background: var(--grad-dark) !important;
+    box-shadow: var(--shadow-dark) !important;
+}
+/* ---------- Единая синяя гамма для всех внутренних экранов ---------- */
+.screen-head.trip,
+.screen-head.docs,
+.screen-head.fuel,
+.screen-head.drivers {
+    background: var(--grad-trip) !important;
+    box-shadow: var(--shadow-blue) !important;
+}
+
+/* Кнопки отправки на всех экранах */
+.btn-trip,
+.btn-docs {
+    background: var(--grad-trip) !important;
+    box-shadow: var(--shadow-blue) !important;
+}
+
+/* Фокус полей ввода на всех экранах */
+.docs-form input:focus,
+.fuel-form input:focus {
+    --focus: #4F6BFF !important;
+    --focus-ring: rgba(79, 107, 255, .18) !important;
+    box-shadow: 0 0 0 4px var(--focus-ring), 0 6px 18px -6px rgba(79,107,255,.35) !important;
+}
+
+/* Карточка результата и кнопки в калькуляторе бензина */
+.fuel-result-card {
+    background: var(--grad-trip) !important;
+    box-shadow: var(--shadow-blue) !important;
+}
+.chip-fuel {
+    color: #2F5BFF !important;
+    background: rgba(47, 91, 255, .1) !important;
+}
+[data-theme="dark"] .chip-fuel {
+    color: #9DB0FF !important;
+    background: rgba(123, 140, 255, .14) !important;
+}
+.chip-fuel.active {
+    color: #fff !important;
+    background: var(--grad-trip) !important;
+    box-shadow: 0 8px 18px -6px rgba(47, 91, 255, .6) !important;
+}
+.toggle-switch input:checked + .toggle-slider {
+    background: #2F5BFF !important;
+}
+/* Единый тёмный цвет для кнопки «Заказать поездку» */
+.tile-trip {
+    background: var(--grad-dark) !important;
+    box-shadow: var(--shadow-dark) !important;
+}
+/* Единый стиль иконок как у кнопки «Водители» */
+.tile-emoji,
+.tile-fuel .tile-emoji,
+.contact-icon,
+.driver-avatar {
+    background: linear-gradient(135deg, #2AABEE 0%, #229ED9 100%) !important;
+    border: none !important;
+    box-shadow: 0 6px 16px -4px rgba(42, 171, 238, .6) !important;
+    color: #fff !important;
+}
+/* Кастомные выпадающие списки в стиле приложения */
+.custom-select-wrap {
+    position: relative;
+    width: 100%;
+}
+.custom-select-trigger {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+.custom-select-wrap.open .custom-select-trigger {
+    border-color: #2563eb;
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+.custom-select-arrow {
+    width: 18px;
+    height: 18px;
+    color: #64748b;
+    transition: transform 0.25s ease;
+    flex-shrink: 0;
+}
+.custom-select-wrap.open .custom-select-arrow {
+    transform: rotate(180deg);
+    color: #2563eb;
+}
+.custom-select-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: #1e2433;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+    padding: 6px;
+    z-index: 9999;
+    display: none;
+    max-height: 240px;
+    overflow-y: auto;
+    animation: dropFade 0.18s ease;
+}
+.custom-select-wrap.open .custom-select-menu {
+    display: block;
+}
+@keyframes dropFade {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.custom-select-option {
+    padding: 11px 14px;
+    border-radius: 11px;
+    font-size: 15px;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+.custom-select-option:hover {
+    background: rgba(37, 99, 235, 0.08);
+}
+.custom-select-option.selected {
+    background: rgba(37, 99, 235, 0.12);
+    color: #2563eb;
+    font-weight: 600;
+}
+.custom-select-option.selected::after {
+    content: "✓";
+    font-weight: 700;
+    font-size: 14px;
+}
+.custom-select-wrap.open {
+    z-index: 9999;
+}
+.card:has(.custom-select-wrap.open) {
+    position: relative;
+    z-index: 9999 !important;
+    overflow: visible !important;
+}
+/* Единый кастомный стиль для календаря и часов */
+.custom-picker-wrap {
+    position: relative;
+    width: 100%;
+}
+.custom-picker-trigger {
+    width: 100%;
+    padding: 13px 14px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+    box-sizing: border-box;
+}
+.custom-picker-trigger.placeholder {
+    color: #94a3b8;
+}
+.custom-picker-wrap.open .custom-picker-trigger {
+    border-color: #2563eb;
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+.custom-picker-popup {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 280px;
+    background: #1e2433;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 18px;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+    padding: 14px;
+    z-index: 10000;
+    display: none;
+    animation: dropFade 0.18s ease;
+}
+.custom-picker-popup.align-right {
+    left: auto;
+    right: 0;
+    width: 250px;
+}
+.custom-picker-wrap.open .custom-picker-popup {
+    display: block;
+}
+.card:has(.custom-picker-wrap.open) {
+    position: relative;
+    z-index: 9999 !important;
+    overflow: visible !important;
+}
+
+/* Внутренности календаря */
+.cal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-weight: 700;
+    font-size: 15px;
+    color: #ffffff;
+}
+.cal-nav-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    border: none;
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.cal-nav-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+.cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    margin-bottom: 6px;
+}
+.cal-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+}
+.cal-day {
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    color: #ffffff;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.cal-day:hover:not(.empty) {
+    background: rgba(37, 99, 235, 0.1);
+    color: #2563eb;
+}
+.cal-day.today {
+    border: 1.5px solid #2563eb;
+    color: #2563eb;
+    font-weight: 700;
+}
+.cal-day.selected {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    font-weight: 700;
+}
+.cal-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.cal-link-btn {
+    background: none;
+    border: none;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 8px;
+}
+.cal-link-btn:hover {
+    background: rgba(37, 99, 235, 0.08);
+}
+
+/* Внутренности выбора времени */
+.time-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+}
+.time-col-title {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    margin-bottom: 4px;
+}
+.time-list {
+    max-height: 190px;
+    overflow-y: auto;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 4px;
+}
+.time-item {
+    padding: 8px;
+    text-align: center;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #ffffff;
+    cursor: pointer;
+}
+.time-item:hover {
+    background: rgba(37, 99, 235, 0.08);
+}
+.time-item.selected {
+    background: #2563eb;
+    color: #ffffff;
+    font-weight: 700;
+}
+/* Зелёная кнопка звонка в карточке водителя */
+.call-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.35);
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+.call-btn:active {
+    transform: scale(0.92);
+}
+.call-btn.disabled {
+    background: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.4);
+    box-shadow: none;
+}
+.driver-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+/* Автоматическая адаптация под светлую тему Telegram */
+@media (prefers-color-scheme: light) {
+    .custom-select-trigger,
+    .custom-picker-trigger {
+        background: #f1f5f9 !important;
+        border-color: #cbd5e1 !important;
+        color: #0f172a !important;
+    }
+    .custom-select-wrap.open .custom-select-trigger,
+    .custom-picker-wrap.open .custom-picker-trigger {
+        background: #ffffff !important;
+        border-color: #2563eb !important;
+    }
+    .custom-select-menu,
+    .custom-picker-popup {
+        background: #ffffff !important;
+        border-color: #cbd5e1 !important;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14) !important;
+    }
+    .custom-select-option,
+    .cal-header,
+    .cal-day,
+    .time-item {
+        color: #0f172a !important;
+    }
+    .cal-nav-btn {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+    }
+    .cal-footer,
+    .time-list {
+        border-color: #e2e8f0 !important;
+    }
+}
+/* Гарантированное отображение кастомных списков и календаря */
+.custom-select-wrap,
+.custom-picker-wrap {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 100% !important;
+}
+.custom-select-trigger,
+.custom-picker-trigger {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    min-height: 48px !important;
+    background: #f1f5f9 !important;
+    border: 1.5px solid #cbd5e1 !important;
+    color: #0f172a !important;
+}
+@media (prefers-color-scheme: dark) {
+    .custom-select-trigger,
+    .custom-picker-trigger {
+        background: rgba(255, 255, 255, 0.08) !important;
+        border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+        color: #ffffff !important;
+    }
+}
+
+ </style>
+</head>
+<body>
+<div class="app">
+
+    <div id="screen-main" class="screen">
+        <div class="hero">
+            <div class="hero-top">               
+                <span class="badge"><span class="dot"></span><span id="users-count">С нами: 1 чел.</span></span>
+            </div>
+            <h1 id="greeting">Привет! 👋</h1>
+            <p>Нужно срочно уехать или передать документы? Выберите нужный вариант:</p>
+        </div>
+
+        <div class="section-title">Сервисы</div>
+
+        <button class="tile tile-trip" onclick="showScreen('screen-trip')">
+                        <span class="tile-emoji">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+                    <circle cx="7" cy="17" r="2"/>
+                    <path d="M9 17h6"/>
+                    <circle cx="17" cy="17" r="2"/>
+                </svg>
+            </span>
+
+            <span class="tile-body">
+                <span class="tile-title">Заказать поездку</span>
+                <span class="tile-sub">Быстрая подача автомобиля</span>
+            </span>
+            <span class="tile-arrow">›</span>
+        </button>
+
+        <button class="tile tile-docs" onclick="showScreen('screen-docs')">
+                        <span class="tile-emoji">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16.5 9.4 7.55 4.24"/>
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    <polyline points="3.29 7 12 12 20.71 7"/>
+                    <line x1="12" y1="22" x2="12" y2="12"/>
+                </svg>
+            </span>
+
+            <span class="tile-body">
+                <span class="tile-title">Передать документы</span>
+                <span class="tile-sub">Срочная доставка по адресам</span>
+            </span>
+            <span class="tile-arrow">›</span>
+        </button>
+        <button class="tile tile-fuel" onclick="showScreen('screen-fuel')">
+                        <span class="tile-emoji">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="22" x2="15" y2="22"/>
+                    <line x1="4" y1="9" x2="14" y2="9"/>
+                    <path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/>
+                    <path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/>
+                </svg>
+            </span>
+
+            <span class="tile-body">
+                <span class="tile-title">Калькулятор бензина</span>
+                <span class="tile-sub">Расчёт литров и стоимости пути</span>
+            </span>
+            <span class="tile-arrow">›</span>
+        </button>
+
+              <button type="button" class="contact-bar" style="border:none; text-align:left; font-family:inherit; cursor:pointer;" onclick="showScreen('screen-drivers')">
+            <span class="contact-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 17h-1a1 1 0 0 1-1-1v-4.4a2 2 0 0 1 .3-1L5.6 6.8A2 2 0 0 1 7.3 6h9.4a2 2 0 0 1 1.7.8l2.3 3.8a2 2 0 0 1 .3 1V16a1 1 0 0 1-1 1h-1"/>
+                    <path d="M3.5 11h17"/>
+                    <circle cx="7.5" cy="17" r="2"/>
+                    <circle cx="16.5" cy="17" r="2"/>
+                    <path d="M9.5 17h5"/>
+                </svg>
+            </span>
+            <span class="contact-body">
+                <span class="contact-title">Водители</span>
+                <span class="contact-sub">Связаться напрямую в Telegram</span>
+            </span>
+            <span class="contact-arrow">›</span>
+        </button>
+
+
+        <div class="vacation-wrap">
+            <a href="https://messenger.sbrf.ru/sl/ngrYOGMROq2c6h9eV" class="vacation-btn" target="_blank" rel="noopener noreferrer">
+                <span>🌴</span>
+                <span>На отпуск водителю</span>
+            </a>
+        </div>
+    </div>
+
+    <div id="screen-trip" class="screen hidden">
+        <div class="screen-head trip">
+            <span class="tile-emoji">🚗</span>
+            <div>
+                <h2>Оформление поездки</h2>
+                <p>Быстрая подача автомобиля</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="form-group">
+                <label for="department">Выберите ваше подразделение:</label>
+                <select id="department" onchange="toggleLabService()">
+                    <option value="Лаборатория">Лаборатория</option>
+                    <option value="УМО">УМО</option>
+                    <option value="Отдел развития">Отдел развития</option>
+                    <option value="Бухгалтерия и т.д.">Бухгалтерия и т.д.</option>
+                    <option value="Руководство">Руководство</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="lab-service-group">
+                <label for="lab_service">Вид работ (услуг):</label>
+                <select id="lab_service">
+                    <option value="СОУТ">СОУТ</option>
+                    <option value="ПК">ПК</option>
+                    <option value="Экология">Экология</option>
+                    <option value="Вода и микробиология">Вода и микробиология</option>
+                    <option value="Совместные замеры">Совместные замеры</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="row">
+                <div class="form-group">
+                    <label for="trip_date">Дата поездки:</label>
+                    <input type="date" id="trip_date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="trip_time">Время поездки:</label>
+                    <input type="time" id="trip_time" required oninput="clearTimeChips()">
+                </div>
+            </div>
+
+
+            <div class="form-group">
+                <div class="chips" id="time-chips">
+                    <button type="button" class="chip" data-offset="0">⚡ Сейчас</button>
+                    <button type="button" class="chip" data-offset="30">Через 30 мин</button>
+                    <button type="button" class="chip" data-offset="60">Через 1 час</button>
+                </div>
+            </div>
+       </div>
+
+        <div class="card">
+            <div class="form-group">
+                <label for="trip_address">Адрес поездки:</label>
+                <input type="text" id="trip_address" placeholder="Откуда и куда едем" required>
+            </div>
+
+            <div class="form-group">
+                <label for="trip_contact">Ваши контакты (телефон / имя):</label>
+                <input type="text" id="trip_contact" placeholder="+7 (999) 000-00-00" required>
+            </div>
+
+            <div class="form-group">
+                <label for="trip_comment">💬 Комментарий к поездке (необязательно)</label>
+                <textarea id="trip_comment" rows="3" maxlength="500" placeholder="Например: подъезд №2, забрать с проходной, нужен пропуск..."></textarea>
+            </div>
+        </div>
+
+        <button class="btn btn-trip" onclick="submitTrip()">Отправить заявку</button>
+        <button class="btn btn-secondary" onclick="showScreen('screen-main')">Назад</button>
+    </div>
+
+    <div id="screen-docs" class="screen docs-form hidden">
+        <div class="screen-head docs">
+            <span class="tile-emoji">📦</span>
+            <div>
+                <h2>Передача документов</h2>
+                <p>Срочная доставка по адресам</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="form-group">
+                <label for="doc_from">Откуда забрать:</label>
+                <input type="text" id="doc_from" placeholder="Адрес или кабинет" required>
+            </div>
+
+            <div class="form-group">
+                <label for="doc_to">Куда доставить:</label>
+                <input type="text" id="doc_to" placeholder="Адрес назначения" required>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="form-group">
+                <label for="doc_recipient">Контакт получателя (имя и телефон):</label>
+                <input type="text" id="doc_recipient" placeholder="Иван Иванович, +7..." required>
+            </div>
+
+            <div class="form-group">
+                <label for="doc_desc">Что передаем (описание):</label>
+                <input type="text" id="doc_desc" placeholder="Договор, акты в файле..." required>
+            </div>
+			        <div class="form-group">
+            <label for="doc_comment">💬 Комментарий к доставке (необязательно)</label>
+            <textarea id="doc_comment" placeholder="Например: позвонить за 10 минут, оставить на охране, нужен пропуск..."></textarea>
+        </div>
+
+        </div>
+
+        <button class="btn btn-docs" onclick="submitDocs()">Отправить заявку</button>
+        <button class="btn btn-secondary" onclick="showScreen('screen-main')">Назад</button>
+    </div>
+    <div id="screen-fuel" class="screen fuel-form hidden">
+        <div class="screen-head fuel">
+            <span class="tile-emoji">⛽</span>
+            <div>
+                <h2>Калькулятор бензина</h2>
+                <p>Быстрый расчёт затрат на маршрут</p>
+            </div>
+        </div>
+
+        <div class="fuel-result-card">
+            <div class="fuel-result-grid">
+                <div>
+                    <div class="fuel-stat-label">Потребуется</div>
+                    <div class="fuel-stat-value"><span id="fuel_res_liters">0.0</span> л</div>
+                </div>
+                <div>
+                    <div class="fuel-stat-label">Стоимость</div>
+                    <div class="fuel-stat-value"><span id="fuel_res_cost">0</span> ₽</div>
+                </div>
+            </div>
+            <div class="fuel-stat-sub" id="fuel_res_desc">Укажите расстояние для расчёта</div>
+        </div>
+
+        <div class="card">
+            <div class="form-group">
+                <label for="fuel_dist">Расстояние в одну сторону (км):</label>
+                <input type="number" id="fuel_dist" inputmode="decimal" min="0" step="1" placeholder="Например: 45" oninput="calcFuel()">
+                <div class="chips">
+                    <button type="button" class="chip chip-fuel" onclick="addFuelDist(10)">+10 км</button>
+                    <button type="button" class="chip chip-fuel" onclick="addFuelDist(50)">+50 км</button>
+                    <button type="button" class="chip chip-fuel" onclick="addFuelDist(100)">+100 км</button>
+                    <button type="button" class="chip chip-fuel" onclick="resetFuelDist()">Сброс</button>
+                </div>
+            </div>
+
+            <label class="toggle-row" for="fuel_roundtrip">
+                <span class="toggle-label">🔄 Туда и обратно (×2)</span>
+                <span class="toggle-switch">
+                    <input type="checkbox" id="fuel_roundtrip" onchange="calcFuel()">
+                    <span class="toggle-slider"></span>
+                </span>
+            </label>
+        </div>
+
+        <div class="card">
+            <div class="row">
+                <div class="form-group">
+                    <label for="fuel_cons">Расход (л / 100 км):</label>
+                    <input type="number" id="fuel_cons" inputmode="decimal" min="0" step="0.1" value="9.5" oninput="calcFuel(true)">
+                </div>
+
+                <div class="form-group">
+                    <label for="fuel_price">Цена за 1 литр (₽):</label>
+                    <input type="number" id="fuel_price" inputmode="decimal" min="0" step="0.1" value="58.5" oninput="clearFuelChips(); calcFuel(true)">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Быстрый выбор топлива:</label>
+                <div class="chips" id="fuel-type-chips">
+                    <button type="button" class="chip chip-fuel" data-price="54.2">АИ-92</button>
+                    <button type="button" class="chip chip-fuel active" data-price="58.5">АИ-95</button>
+                    <button type="button" class="chip chip-fuel" data-price="66.8">ДТ</button>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn btn-secondary" onclick="showScreen('screen-main')">Назад</button>
+    </div>
+	    <div id="screen-success" class="screen hidden">
+        <div class="success-box">
+            <div class="like-circle">👍</div>
+            <h2>Заявка отправлена!</h2>
+            <p>Водители уже получили уведомление. Ожидайте подтверждения в чате.</p>
+        </div>
+        <button class="btn btn-trip" onclick="finishAndSend()">Отлично!</button>
+    </div>
+       <div id="screen-drivers" class="screen hidden">
+        <div class="screen-head drivers">
+            <span class="tile-emoji">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 17h-1a1 1 0 0 1-1-1v-4.4a2 2 0 0 1 .3-1L5.6 6.8A2 2 0 0 1 7.3 6h9.4a2 2 0 0 1 1.7.8l2.3 3.8a2 2 0 0 1 .3 1V16a1 1 0 0 1-1 1h-1"/>
+                    <path d="M3.5 11h17"/>
+                    <circle cx="7.5" cy="17" r="2"/>
+                    <circle cx="16.5" cy="17" r="2"/>
+                    <path d="M9.5 17h5"/>
+                </svg>
+            </span>
+            <div>
+                <h2>Выберите водителя</h2>
+                <p>Прямая связь в Telegram</p>
+            </div>
+        </div>
+
+        <div class="driver-card" onclick="openDriverChat('https://t.me/VladimirFilat)">
+    <span class="driver-avatar">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round">
+            <polygon points="12 2 20 12 12 22 4 12 12 2"/>
+            <polygon points="12 6.5 16.5 12 12 17.5 7.5 12 12 6.5"/>
+        </svg>
+    </span>
+    <span class="driver-info">
+        <span class="driver-name"><span class="status-dot"></span>Владимир</span>
+        <span class="driver-sub">Написать в Telegram</span>
+    </span>
+    <span class="driver-actions">
+        <a href="tel:+79171282309" class="call-btn" onclick="return handleCallClick(event, '+79171282309', 'Владимир')" title="Позвонить">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+        </a>
+        <span class="contact-arrow">></span>
+    </span>
+    </div>
+
+                <div class="driver-card" onclick="openDriverChat('https://t.me')">
+            <span class="driver-avatar">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <ellipse cx="12" cy="12" rx="10" ry="6.2"/>
+                    <path d="M8.5 15.2L10.3 8.8"/>
+                    <path d="M13.7 15.2L15.5 8.8"/>
+                    <path d="M9.3 12.2C11 11.4 13 12.6 14.7 11.8"/>
+                </svg>
+            </span>
+            <span class="driver-info">
+                <span class="driver-name"><span class="status-dot"></span>Роман</span>
+                <span class="driver-sub">Написать в Telegram</span>
+            </span>
+            <span class="driver-actions">
+                <a href="tel:+79879285146" class="call-btn" onclick="return handleCallClick(event, '+79879285146', 'Роман')" title="Позвонить">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                    </svg>
+                </a>
+                <span class="contact-arrow">></span>
+            </span>
+        </div>
+
+
+        <button class="btn btn-secondary" onclick="showScreen('screen-main')">Назад</button>
+    </div>
+</div>
+
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+
+        // ---------- Оформление ----------
+        if (tg.colorScheme === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+        tg.onEvent && tg.onEvent('themeChanged', function () {
+            document.documentElement.setAttribute('data-theme', tg.colorScheme === 'dark' ? 'dark' : 'light');
+        });
+
+        // Персональное приветствие
+        (function () {
+            const firstName = tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name;
+            document.getElementById('greeting').textContent = firstName ? 'Привет, ' + firstName + '! 👋' : 'Привет! 👋';
+        })();
+
+        // Тактильный отклик на все кнопки, карточки и ссылки
+        function haptic() {
+            window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('light');
+        }
+        document.addEventListener('click', function (e) {
+            if (e.target.closest('button, a, .tile, .chip')) haptic();
+        }, true);
+
+        // Быстрые кнопки выбора времени
+        function pad(n) { return String(n).padStart(2, '0'); }
+        function clearTimeChips() {
+            document.querySelectorAll('#time-chips .chip').forEach(function (c) { c.classList.remove('active'); });
+        }
+        document.querySelectorAll('#time-chips .chip').forEach(function (chip) {
+            chip.addEventListener('click', function () {
+                const d = new Date(Date.now() + Number(chip.dataset.offset) * 60000);
+                document.getElementById('trip_date').value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+                document.getElementById('trip_time').value = pad(d.getHours()) + ':' + pad(d.getMinutes());
+                clearTimeChips();
+                chip.classList.add('active');
+            });
+        });
+
+        // Системная кнопка «Назад» Telegram
+        if (tg.BackButton) {
+            tg.BackButton.onClick(function () { haptic(); showScreen('screen-main'); });
+        }
+
+        function showScreen(screenId) {
+            document.getElementById('screen-main').classList.add('hidden');
+            document.getElementById('screen-trip').classList.add('hidden');
+            document.getElementById('screen-docs').classList.add('hidden');
+			document.getElementById('screen-fuel').classList.add('hidden');
+			document.getElementById('screen-success').classList.add('hidden');
+			document.getElementById('screen-drivers').classList.add('hidden');
+            document.getElementById(screenId).classList.remove('hidden');
+            window.scrollTo(0, 0);
+            if (tg.BackButton) {
+                screenId === 'screen-main' ? tg.BackButton.hide() : tg.BackButton.show();
+            }
+        }
+
+        function toggleLabService() {
+            const dept = document.getElementById('department').value;
+            const labGroup = document.getElementById('lab-service-group');
+            if (dept === 'Лаборатория') {
+                labGroup.classList.remove('hidden');
+            } else {
+                labGroup.classList.add('hidden');
+            }
+        }
+
+                let pendingOrderData = null;
+        let sendTimer = null;
+
+        function playSuccessSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+
+                [523.25, 659.25].forEach(function (freq, index) {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + index * 0.11);
+
+                    gain.gain.setValueAtTime(0.001, now + index * 0.11);
+                    gain.gain.exponentialRampToValueAtTime(0.18, now + index * 0.11 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.11 + 0.35);
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + index * 0.11);
+                    osc.stop(now + index * 0.11 + 0.36);
+                });
+            } catch (e) {}
+        }
+
+        function showSuccessAndSend(data) {
+            pendingOrderData = JSON.stringify(data);
+            window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred('success');
+            playSuccessSound();
+            showScreen('screen-success');
+            if (tg.BackButton) tg.BackButton.hide();
+
+            sendTimer = setTimeout(function () {
+                finishAndSend();
+            }, 1800);
+        }
+
+        function finishAndSend() {
+            if (sendTimer) clearTimeout(sendTimer);
+            if (pendingOrderData) {
+                const payload = pendingOrderData;
+                pendingOrderData = null;
+                tg.sendData(payload);
+            }
+        }
+
+        function submitTrip() {
+            const dept = document.getElementById('department').value;
+            const data = {
+                type: 'trip',
+                department: dept,
+                service: dept === 'Лаборатория' ? document.getElementById('lab_service').value : 'Не требуется',
+                date: document.getElementById('trip_date').value,
+                time: document.getElementById('trip_time').value,
+                address: document.getElementById('trip_address').value,
+                contact: document.getElementById('trip_contact').value,
+                comment: document.getElementById('trip_comment').value.trim()
+            };
+
+            if (!data.date || !data.time || !data.address || !data.contact) {
+                tg.showAlert('Пожалуйста, заполните все поля!');
+                return;
+            }
+            showSuccessAndSend(data);
+        }
+
+        function submitDocs() {
+            const data = {
+                type: 'docs',
+                from: document.getElementById('doc_from').value,
+                to: document.getElementById('doc_to').value,
+                recipient: document.getElementById('doc_recipient').value,
+                desc: document.getElementById('doc_desc').value,
+			comment: document.getElementById('doc_comment').value.trim()
+	
+            };
+
+            if (!data.from || !data.to || !data.recipient || !data.desc) {
+                tg.showAlert('Пожалуйста, заполните все поля!');
+                return;
+            }
+            showSuccessAndSend(data);
+        }
+
+		        // ---------- Логика калькулятора бензина ----------
+        (function initFuelCalc() {
+            try {
+                const savedCons = localStorage.getItem('corp_fuel_cons');
+                const savedPrice = localStorage.getItem('corp_fuel_price');
+                if (savedCons) document.getElementById('fuel_cons').value = savedCons;
+                if (savedPrice) {
+                    document.getElementById('fuel_price').value = savedPrice;
+                    clearFuelChips();
+                    document.querySelectorAll('#fuel-type-chips .chip').forEach(function (c) {
+                        if (c.dataset.price === savedPrice) c.classList.add('active');
+                    });
+                }
+            } catch (e) {}
+            calcFuel(false);
+        })();
+
+        function clearFuelChips() {
+            document.querySelectorAll('#fuel-type-chips .chip').forEach(function (c) { c.classList.remove('active'); });
+        }
+
+        document.querySelectorAll('#fuel-type-chips .chip').forEach(function (chip) {
+            chip.addEventListener('click', function () {
+                document.getElementById('fuel_price').value = chip.dataset.price;
+                clearFuelChips();
+                chip.classList.add('active');
+                calcFuel(true);
+            });
+        });
+
+        function addFuelDist(km) {
+            const input = document.getElementById('fuel_dist');
+            input.value = (parseFloat(input.value) || 0) + km;
+            calcFuel(false);
+        }
+
+        function resetFuelDist() {
+            document.getElementById('fuel_dist').value = '';
+            document.getElementById('fuel_roundtrip').checked = false;
+            calcFuel(false);
+        }
+
+        function calcFuel(savePrefs) {
+            const rawDist = parseFloat(document.getElementById('fuel_dist').value) || 0;
+            const isRoundTrip = document.getElementById('fuel_roundtrip').checked;
+            const cons = parseFloat(document.getElementById('fuel_cons').value) || 0;
+            const price = parseFloat(document.getElementById('fuel_price').value) || 0;
+
+            if (savePrefs) {
+                try {
+                    if (cons > 0) localStorage.setItem('corp_fuel_cons', cons);
+                    if (price > 0) localStorage.setItem('corp_fuel_price', price);
+                } catch (e) {}
+            }
+
+            const totalDist = isRoundTrip ? rawDist * 2 : rawDist;
+            const liters = (totalDist / 100) * cons;
+            const cost = liters * price;
+
+            document.getElementById('fuel_res_liters').textContent = liters.toFixed(1);
+            document.getElementById('fuel_res_cost').textContent = Math.round(cost).toLocaleString('ru-RU');
+
+            const descEl = document.getElementById('fuel_res_desc');
+            descEl.textContent = totalDist > 0
+                ? 'Дистанция: ' + totalDist + ' км' + (isRoundTrip ? ' (туда и обратно)' : '')
+                : 'Укажите расстояние для расчёта';
+        }
+
+    </script>
+	<script>
+    (function () {
+        const params = new URLSearchParams(window.location.search);
+        const users = params.get('users');
+        if (users && !isNaN(users)) {
+            document.getElementById('users-count').textContent = 'С нами: ' + users + ' чел.';
+        }
+    })();
+</script>
+
+<script>
+(function () {
+    // 1. КАСТОМНЫЕ ВЫПАДАЮЩИЕ СПИСКИ
+    document.querySelectorAll('select').forEach(function (select) {
+        if (select.dataset.customized) return;
+        select.dataset.customized = 'true';
+        select.style.display = 'none';
+
+        var wrap = document.createElement('div');
+        wrap.className = 'custom-select-wrap';
+
+        var trigger = document.createElement('div');
+        trigger.className = 'custom-select-trigger';
+
+        var labelSpan = document.createElement('span');
+        labelSpan.textContent = select.options[select.selectedIndex] ? select.options[select.selectedIndex].text : '';
+
+        var arrow = document.createElement('span');
+        arrow.textContent = '⌄';
+        arrow.style.fontSize = '18px';
+        arrow.style.lineHeight = '1';
+        arrow.style.opacity = '0.7';
+
+        trigger.appendChild(labelSpan);
+        trigger.appendChild(arrow);
+
+        var menu = document.createElement('div');
+        menu.className = 'custom-select-menu';
+
+        Array.from(select.options).forEach(function (opt, idx) {
+            var item = document.createElement('div');
+            item.className = 'custom-select-option' + (idx === select.selectedIndex ? ' selected' : '');
+            item.textContent = opt.text;
+
+            item.addEventListener('click', function (e) {
+                e.stopPropagation();
+                select.selectedIndex = idx;
+                labelSpan.textContent = opt.text;
+
+                menu.querySelectorAll('.custom-select-option').forEach(function (el) {
+                    el.classList.remove('selected');
+                });
+                item.classList.add('selected');
+                wrap.classList.remove('open');
+
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+
+            menu.appendChild(item);
+        });
+
+        trigger.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var isOpen = wrap.classList.contains('open');
+            document.querySelectorAll('.custom-select-wrap.open, .custom-picker-wrap.open').forEach(function (el) {
+                el.classList.remove('open');
+            });
+            if (!isOpen) wrap.classList.add('open');
+        });
+
+        select.parentNode.insertBefore(wrap, select);
+        wrap.appendChild(select);
+        wrap.appendChild(trigger);
+        wrap.appendChild(menu);
+    });
+
+    // 2. КАСТОМНЫЙ КАЛЕНДАРЬ И ЧАСЫ
+    var dateInput = document.getElementById('trip_date');
+    var timeInput = document.getElementById('trip_time');
+    if (!dateInput || !timeInput) return;
+
+    var MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+    var WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+
+    dateInput.style.display = 'none';
+    var dateWrap = document.createElement('div');
+    dateWrap.className = 'custom-picker-wrap';
+
+    var dateTrigger = document.createElement('div');
+    dateTrigger.className = 'custom-picker-trigger placeholder';
+    dateTrigger.innerHTML = '<span id="custom-date-text">дд.мм.гггг</span><span>📅</span>';
+
+    var datePopup = document.createElement('div');
+    datePopup.className = 'custom-picker-popup';
+
+    dateInput.parentNode.insertBefore(dateWrap, dateInput);
+    dateWrap.appendChild(dateInput);
+    dateWrap.appendChild(dateTrigger);
+    dateWrap.appendChild(datePopup);
+
+    var viewDate = new Date();
+
+    function formatDisplayDate(iso) {
+        if (!iso) return '';
+        var p = iso.split('-');
+        return p[2] + '.' + p[1] + '.' + p[0];
+    }
+
+    function syncDateDisplay() {
+        var textEl = document.getElementById('custom-date-text');
+        if (!textEl) return;
+        if (dateInput.value) {
+            textEl.textContent = formatDisplayDate(dateInput.value);
+            dateTrigger.classList.remove('placeholder');
+        } else {
+            textEl.textContent = 'дд.мм.гггг';
+            dateTrigger.classList.add('placeholder');
+        }
+    }
+
+    function renderCalendar() {
+        var year = viewDate.getFullYear();
+        var month = viewDate.getMonth();
+        var firstDay = new Date(year, month, 1);
+        var startDay = firstDay.getDay() - 1;
+        if (startDay < 0) startDay = 6;
+        var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        var now = new Date();
+        var todayIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+        var selectedIso = dateInput.value;
+
+        var html = '<div class="cal-header">' +
+            '<button type="button" class="cal-nav-btn" id="cal-prev">‹</button>' +
+            '<span>' + MONTHS[month] + ' ' + year + '</span>' +
+            '<button type="button" class="cal-nav-btn" id="cal-next">›</button>' +
+            '</div>' +
+            '<div class="cal-weekdays">' + WEEKDAYS.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div>' +
+            '<div class="cal-days">';
+
+        for (var i = 0; i < startDay; i++) {
+            html += '<div class="cal-day empty"></div>';
+        }
+
+        for (var d = 1; d <= daysInMonth; d++) {
+            var mStr = String(month + 1).padStart(2, '0');
+            var dStr = String(d).padStart(2, '0');
+            var iso = year + '-' + mStr + '-' + dStr;
+            var cls = 'cal-day';
+            if (iso === todayIso) cls += ' today';
+            if (iso === selectedIso) cls += ' selected';
+            html += '<div class="' + cls + '" data-iso="' + iso + '">' + d + '</div>';
+        }
+
+        html += '</div>' +
+            '<div class="cal-footer">' +
+            '<button type="button" class="cal-link-btn" id="cal-clear">Очистить</button>' +
+            '<button type="button" class="cal-link-btn" id="cal-today">Сегодня</button>' +
+            '</div>';
+
+        datePopup.innerHTML = html;
+
+        datePopup.querySelector('#cal-prev').onclick = function (e) {
+            e.stopPropagation();
+            viewDate.setMonth(viewDate.getMonth() - 1);
+            renderCalendar();
+        };
+        datePopup.querySelector('#cal-next').onclick = function (e) {
+            e.stopPropagation();
+            viewDate.setMonth(viewDate.getMonth() + 1);
+            renderCalendar();
+        };
+        datePopup.querySelector('#cal-clear').onclick = function (e) {
+            e.stopPropagation();
+            dateInput.value = '';
+            syncDateDisplay();
+            dateWrap.classList.remove('open');
+        };
+        datePopup.querySelector('#cal-today').onclick = function (e) {
+            e.stopPropagation();
+            var t = new Date();
+            dateInput.value = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+            viewDate = new Date(t);
+            syncDateDisplay();
+            dateWrap.classList.remove('open');
+        };
+
+        datePopup.querySelectorAll('.cal-day[data-iso]').forEach(function (el) {
+            el.onclick = function (e) {
+                e.stopPropagation();
+                dateInput.value = el.dataset.iso;
+                syncDateDisplay();
+                dateWrap.classList.remove('open');
+            };
+        });
+    }
+
+    dateTrigger.onclick = function (e) {
+        e.stopPropagation();
+        var isOpen = dateWrap.classList.contains('open');
+        document.querySelectorAll('.custom-picker-wrap.open, .custom-select-wrap.open').forEach(function (el) {
+            el.classList.remove('open');
+        });
+        if (!isOpen) {
+            if (dateInput.value) viewDate = new Date(dateInput.value);
+            renderCalendar();
+            dateWrap.classList.add('open');
+        }
+    };
+
+    timeInput.style.display = 'none';
+    var timeWrap = document.createElement('div');
+    timeWrap.className = 'custom-picker-wrap';
+
+    var timeTrigger = document.createElement('div');
+    timeTrigger.className = 'custom-picker-trigger placeholder';
+    timeTrigger.innerHTML = '<span id="custom-time-text">--:--</span><span>🕒</span>';
+
+    var timePopup = document.createElement('div');
+    timePopup.className = 'custom-picker-popup align-right';
+
+    timeInput.parentNode.insertBefore(timeWrap, timeInput);
+    timeWrap.appendChild(timeInput);
+    timeWrap.appendChild(timeTrigger);
+    timeWrap.appendChild(timePopup);
+
+    var selHour = '12';
+    var selMin = '00';
+
+    function syncTimeDisplay() {
+        var textEl = document.getElementById('custom-time-text');
+        if (!textEl) return;
+        if (timeInput.value) {
+            textEl.textContent = timeInput.value;
+            timeTrigger.classList.remove('placeholder');
+            var parts = timeInput.value.split(':');
+            if (parts.length === 2) {
+                selHour = parts[0];
+                selMin = parts[1];
+            }
+        } else {
+            textEl.textContent = '--:--';
+            timeTrigger.classList.add('placeholder');
+        }
+    }
+
+    function renderTimePicker() {
+        var hoursHtml = '';
+        for (var h = 0; h < 24; h++) {
+            var hStr = String(h).padStart(2, '0');
+            hoursHtml += '<div class="time-item ' + (hStr === selHour ? 'selected' : '') + '" data-h="' + hStr + '">' + hStr + '</div>';
+        }
+
+        var minsHtml = '';
+        for (var m = 0; m < 60; m += 5) {
+            var mStr = String(m).padStart(2, '0');
+            minsHtml += '<div class="time-item ' + (mStr === selMin ? 'selected' : '') + '" data-m="' + mStr + '">' + mStr + '</div>';
+        }
+
+        timePopup.innerHTML = '<div class="cal-header" style="margin-bottom:4px;">' +
+            '<span>Выберите время</span>' +
+            '<button type="button" class="cal-link-btn" id="time-done">Готово</button>' +
+            '</div>' +
+            '<div class="time-cols">' +
+            '<div><div class="time-col-title">Часы</div><div class="time-list">' + hoursHtml + '</div></div>' +
+            '<div><div class="time-col-title">Минуты</div><div class="time-list">' + minsHtml + '</div></div>' +
+            '</div>';
+
+        timePopup.querySelectorAll('[data-h]').forEach(function (el) {
+            el.onclick = function (e) {
+                e.stopPropagation();
+                selHour = el.dataset.h;
+                timeInput.value = selHour + ':' + selMin;
+                syncTimeDisplay();
+                renderTimePicker();
+            };
+        });
+
+        timePopup.querySelectorAll('[data-m]').forEach(function (el) {
+            el.onclick = function (e) {
+                e.stopPropagation();
+                selMin = el.dataset.m;
+                timeInput.value = selHour + ':' + selMin;
+                syncTimeDisplay();
+                renderTimePicker();
+            };
+        });
+
+        timePopup.querySelector('#time-done').onclick = function (e) {
+            e.stopPropagation();
+            timeInput.value = selHour + ':' + selMin;
+            syncTimeDisplay();
+            timeWrap.classList.remove('open');
+        };
+    }
+
+    timeTrigger.onclick = function (e) {
+        e.stopPropagation();
+        var isOpen = timeWrap.classList.contains('open');
+        document.querySelectorAll('.custom-picker-wrap.open, .custom-select-wrap.open').forEach(function (el) {
+            el.classList.remove('open');
+        });
+        if (!isOpen) {
+            syncTimeDisplay();
+            renderTimePicker();
+            timeWrap.classList.add('open');
+        }
+    };
+
+    document.addEventListener('click', function () {
+        document.querySelectorAll('.custom-select-wrap.open, .custom-picker-wrap.open').forEach(function (el) {
+            el.classList.remove('open');
+        });
+        setTimeout(function () {
+            syncDateDisplay();
+            syncTimeDisplay();
+        }, 30);
+    });
+
+    syncDateDisplay();
+    syncTimeDisplay();
+})();
+</script>
+
+<script>
+function openDriverChat(url) {
+    if (!url || url === 'https://t.me' || url === 'https://t.me') {
+        if (window.Telegram && Telegram.WebApp && Telegram.WebApp.showAlert) {
+            Telegram.WebApp.showAlert('Чат в Telegram скоро появится. Вы можете позвонить водителю по зелёной кнопке!');
+        }
+        return;
+    }
+    if (window.Telegram && Telegram.WebApp && Telegram.WebApp.openTelegramLink) {
+        Telegram.WebApp.openTelegramLink(url);
+    } else {
+        window.open(url, '_blank');
+    }
+}
+
+function handleCallClick(event, phone, name) {
+    event.stopPropagation();
+    var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (isMobile) {
+        return true;
+    }
+    event.preventDefault();
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(phone).catch(function () {});
+    }
+    if (window.Telegram && Telegram.WebApp && Telegram.WebApp.showAlert) {
+        Telegram.WebApp.showAlert('Телефон водителя (' + name + '):\n' + phone + '\n\nНомер скопирован в буфер обмена!');
+    } else {
+        alert('Телефон водителя (' + name + '): ' + phone);
+    }
+    return false;
+}
+</script>
+
+</body>
+</html>
