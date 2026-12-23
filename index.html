@@ -218,7 +218,7 @@
         }
         .tile-trip { background: var(--grad-trip); box-shadow: var(--shadow-blue); }
         .tile-docs { background: var(--grad-docs); box-shadow: var(--shadow-orange); }
-		.tile-cal { background: var(--grad-fuel); box-shadow: var(--shadow-blue); }
+		.tile-cal { background: #1e293b !important; box-shadow: var(--shadow-blue); }
         .screen-head.cal { background: var(--grad-trip); }
         .cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
         .cal-nav-btn { background: rgba(148,163,184,0.25) !important; border: none; color: #0f172a !important; width: 38px; height: 38px; border-radius: 10px; font-size: 22px; font-weight: 800; cursor: pointer; display: grid; place-items: center; }
@@ -2378,7 +2378,7 @@ function renderCalGrid() {
         grid.appendChild(empty);
     }
 
-    for (let d = 1; d <= daysInMonth; d++) {
+        for (let d = 1; d <= daysInMonth; d++) {
         const iso = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
         const dayTrips = calTripsData.filter(t => t.date === iso);
         const cell = document.createElement('div');
@@ -2395,6 +2395,7 @@ function renderCalGrid() {
         cell.onclick = function () { selectCalDay(iso, cell); };
         grid.appendChild(cell);
     }
+
     if (calSelectedIso) selectCalDay(calSelectedIso);
 }
 
@@ -2403,7 +2404,7 @@ function selectCalDay(iso, el) {
     document.querySelectorAll('#cal-days-grid .cal-day').forEach(c => c.classList.remove('selected'));
     if (el) el.classList.add('selected');
     renderCalDayDetails(iso);
-}
+
 }
 function renderCalDayDetails(iso) {
     const titleEl = document.getElementById('cal-selected-date-title');
