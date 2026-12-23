@@ -2343,24 +2343,22 @@ function openCalendarScreen() {
 
 async function loadCalendarTrips() {
     const params = new URLSearchParams(window.location.search);
-    const apiBase = params.get('api');
-    if (apiBase) {
+    const rawTrips = params.get('trips');
+    if (rawTrips) {
         try {
-            const resp = await fetch(apiBase.replace(/\/$/, '') + '/calendar');
-            const json = await resp.json();
-            if (Array.isArray(json.trips)) {
-                calTripsData = json.trips;
-            }
+            const parsed = JSON.parse(rawTrips);
+            if (Array.isArray(parsed)) calTripsData = parsed;
         } catch (e) {}
     }
     const subEl = document.getElementById('cal-tile-sub');
     if (subEl) {
         subEl.textContent = calTripsData.length > 0
-            ? 'Запланировано рейсов: ' + calTripsData.length
+            ? 'Запланировано выездов: ' + calTripsData.length
             : 'Свободные дни и направления';
     }
     renderCalGrid();
 }
+
 
 function changeCalMonth(delta) {
     calCurrentDate.setMonth(calCurrentDate.getMonth() + delta);
