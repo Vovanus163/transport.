@@ -231,8 +231,10 @@
 		.cal-day span { color: #0f172a !important; }
         [data-theme="dark"] .cal-day span { color: #f8fafc !important; }
         .cal-day.empty { background: transparent !important; cursor: default; }
-        .cal-day.cal-today { border: 1.5px dashed rgba(148,163,184,0.75); }
-        .cal-day.selected { border: 2.5px solid #0284c7 !important; background: rgba(2,132,199,0.12) !important; }
+        .cal-day.cal-today::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #64748b; position: absolute; bottom: 5px; }
+        [data-theme="dark"] .cal-day.cal-today::after { background: #94a3b8; }
+        .cal-day.selected { border: 2px solid #0284c7 !important; background: rgba(2, 132, 199, 0.1) !important; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.18); }
+        [data-theme="dark"] .cal-day.selected { border-color: #38bdf8 !important; background: rgba(56, 189, 248, 0.16) !important; }
         .cal-dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 3px; display: inline-block; flex-shrink: 0; }
         .cal-dot-vladimir { background: #2563eb; }
         .cal-dot-roman { background: #16a34a; }
