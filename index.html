@@ -225,8 +225,8 @@
         .cal-month-title { font-size: 16px; font-weight: 800; }
         .cal-weekdays, .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
         .cal-weekdays { font-size: 12px; font-weight: 700; opacity: 0.6; margin-bottom: 8px; }
-        .cal-day { height: 42px; border-radius: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; cursor: pointer; background: rgba(148,163,184,0.16); color: #0f172a; position: relative; }
-        [data-theme="dark"] .cal-day { color: #f8fafc; background: rgba(255,255,255,0.08); }
+        .cal-day { height: 42px; border-radius: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; cursor: pointer; background: rgba(148,163,184,0.22) !important; color: var(--tg-theme-text-color, #0f172a) !important; position: relative; }
+        [data-theme="dark"] .cal-day { background: rgba(255,255,255,0.12) !important; color: #f8fafc !important; }
         .cal-day.empty { background: transparent !important; cursor: default; }
         .cal-day.cal-today { border: 2px solid #0284c7; }
         .cal-day.selected { background: #0284c7 !important; color: #ffffff !important; }
@@ -1224,7 +1224,7 @@
             </span>
             <span class="tile-arrow">›</span>
         </button>
-		        <button class="tile tile-cal" onclick="openCalendarScreen()">
+		        <button class="tile tile-fuel" onclick="openCalendarScreen()">
             <span class="tile-emoji">📅</span>
             <span class="tile-body">
                 <span class="tile-title">Календарь выездов</span>
