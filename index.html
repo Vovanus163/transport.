@@ -1578,7 +1578,8 @@
         <div class="card" id="cal-day-details">
             <div style="font-weight: 800; font-size: 16px; margin-bottom: 10px;" id="cal-selected-date-title">Выберите день в календаре</div>
             <div id="cal-trips-list" style="font-size: 14px; opacity: 0.85;">Нажмите на подсвеченную дату, чтобы увидеть маршрут и совместить поездку.</div>
-        </div>
+            <button type="button" class="btn btn-trip" style="margin-top: 12px; margin-bottom: 0;" onclick="bookFromCalendar()">📅 Забронировать поездку на эту дату</button>
+		</div>
 
         <button type="button" class="btn btn-secondary" onclick="showScreen('screen-main')">Назад</button>
     </div>
@@ -2462,6 +2463,22 @@ function submitJoinTrip() {
         pickup: pickup,
         comment: comment
     });
+}
+function bookFromCalendar() {
+    const targetIso = calSelectedIso || new Date().toISOString().slice(0, 10);
+    showScreen('screen-trip');
+    const dateInput = document.getElementById('trip_date');
+    if (dateInput) {
+        dateInput.value = targetIso;
+        dateInput.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    const customDateText = document.getElementById('custom-date-text');
+    if (customDateText) {
+        const p = targetIso.split('-');
+        customDateText.textContent = p[2] + '.' + p[1] + '.' + p[0];
+        const trigger = customDateText.closest('.custom-picker-trigger');
+        if (trigger) trigger.classList.remove('placeholder');
+    }
 }
 
 loadCalendarTrips();
